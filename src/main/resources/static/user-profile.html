@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body{
+            margin:0;
+            padding:0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            min-height:100vh;
+            color:#1f2937;
+        }
+
+        /* PROFILE CARD */
+        .profile-card{
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            transition: 0.2s ease;
+        }
+
+        .profile-card:hover{
+            box-shadow: 0 10px 25px rgba(0,0,0,0.10);
+        }
+
+        /* PROFILE IMAGE */
+        .profile-img{
+            width:110px;
+            height:110px;
+            border-radius:50%;
+            object-fit:cover;
+            border:3px solid #e5e7eb;
+        }
+
+        /* BADGES */
+        .badge-role{
+            background:#eef2ff;
+            color:#3730a3;
+            padding:5px 10px;
+            border-radius:12px;
+            font-size:12px;
+        }
+
+        .badge-active{
+            background:#ecfdf5;
+            color:#047857;
+            padding:5px 10px;
+            border-radius:12px;
+            font-size:12px;
+        }
+
+        .badge-inactive{
+            background:#fef2f2;
+            color:#b91c1c;
+            padding:5px 10px;
+            border-radius:12px;
+            font-size:12px;
+        }
+
+        /* BUTTONS */
+        .btn{
+            border-radius:10px;
+            font-weight:500;
+            transition:0.2s ease;
+            border:none;
+        }
+
+        .btn:hover{
+            transform: translateY(-1px);
+        }
+
+        .btn-primary{
+            background:#2563eb;
+        }
+
+        .btn-primary:hover{
+            background:#1d4ed8;
+        }
+
+        .btn-warning{
+            background:#f59e0b;
+            color:#fff;
+        }
+
+        .btn-warning:hover{
+            background:#d97706;
+        }
+
+        .btn-danger{
+            background:#ef4444;
+            color:#fff;
+        }
+
+        .btn-danger:hover{
+            background:#dc2626;
+        }
+
+        /* TOAST */
+        #toast{
+            position:fixed;
+            bottom:20px;
+            right:20px;
+            background:#111827;
+            color:#fff;
+            padding:12px 16px;
+            border-radius:10px;
+            display:none;
+            font-size:14px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        /* MODAL */
+        #editModal{
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background:rgba(17,24,39,0.6);
+            justify-content:center;
+            align-items:center;
+        }
+
+        .modal-box{
+            background:#ffffff;
+            padding:20px;
+            border-radius:14px;
+            width:380px;
+            box-shadow:0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn{
+            from{opacity:0; transform:scale(0.95);}
+            to{opacity:1; transform:scale(1);}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4 profile-card text-center">
+
+        <img id="userImg" class="profile-img" src="" alt="User Image">
+
+        <h4 id="userName" class="mt-3 mb-0"></h4>
+        <p id="userEmail" class="text-muted small"></p>
+
+        <div class="d-flex justify-content-center gap-2 mb-2">
+            <span id="userRole" class="badge"></span>
+            <span id="userStatus" class="badge"></span>
+        </div>
+
+        <hr>
+
+        <!-- ACTIONS -->
+        <div id="actionSection" class="btn-group-custom d-grid gap-2">
+            <button class="btn btn-warning" onclick="openPasswordModal()">
+                🔒 Change Password
+            </button>
+            <button id="editBtn" class="btn btn-primary" onclick="openEditModal()">✏️ Edit</button>
+            <button id="deleteBtn" class="btn btn-danger" type="button" onclick="deleteUser()">
+                🗑 Delete
+            </button>
+        </div>
+
+
+        <div id="passwordModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); justify-content:center; align-items:center;">
+
+            <div class="modal-box">
+
+                <h5>Change Password</h5>
+
+                <!-- CURRENT -->
+                <div class="input-group mt-2">
+                    <input type="password" id="currentPassword" class="form-control" placeholder="Current Password">
+                    <button class="btn btn-outline-secondary" onclick="togglePass('currentPassword', this)">
+                        👁
+                    </button>
+                </div>
+
+                <!-- NEW -->
+                <div class="input-group mt-2">
+                    <input type="password" id="newPassword" class="form-control" placeholder="New Password">
+                    <button class="btn btn-outline-secondary" onclick="togglePass('newPassword', this)">
+                        👁
+                    </button>
+                </div>
+
+                <!-- CONFIRM -->
+                <div class="input-group mt-2">
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm Password">
+                    <button class="btn btn-outline-secondary" onclick="togglePass('confirmPassword', this)">
+                        👁
+                    </button>
+                </div>
+
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-success" onclick="updateUserPassword()">Update Password</button>
+                    <button class="btn btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PERMISSIONS -->
+        <div id="permissionSection" class="mt-4 text-start">
+            <h6 class="mb-3">Permissions</h6>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permAdd">
+                <label for="permAdd">Add User</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permDelete">
+                <label for="permDelete">Delete User</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permUpdate">
+                <label for="permUpdate">Update User</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permEdit">
+                <label for="permEdit">Edit User</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permPassword">
+                <label for="permPassword">Change Password</label>
+            </div>
+
+            <!-- ✅ NEW -->
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permChat">
+                <label for="permChat">Allow Chat</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="permLogs">
+                <label for="permLogs">View Activity Logs</label>
+            </div>
+
+            <button class="btn btn-success mt-3 w-100" onclick="savePermissions()">Save Permissions</button>
+        </div>
+
+    </div>
+
+    <button class="btn btn-dark mt-3 w-100" onclick="goBack()">⬅ Back</button>
+
+</div>
+
+<!-- MODAL -->
+<div id="editModal">
+    <div class="modal-box">
+
+        <h5>Edit User</h5>
+
+        <select id="editType" class="form-control mt-2">
+            <option value="username">Username</option>
+            <option value="email">Email</option>
+            <option value="role">Role</option>
+        </select>
+
+        <input type="text" id="editValue" class="form-control mt-2" placeholder="Enter value">
+
+        <select id="roleSelect" class="form-control mt-2" style="display:none;">
+            <option value="USER">USER</option>
+            <option value="MANAGER">MANAGER</option>
+            <option value="ADMIN">ADMIN</option>
+        </select>
+
+        <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-success" onclick="submitEdit()">Update</button>
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+    const userId = localStorage.getItem("selectedUserId");
+    const token = localStorage.getItem("token");
+
+    if(!token){
+        alert("Session expired");
+        window.location.href="login.html";
+    }
+
+    // Toast
+    function showToast(msg){
+        let t = document.getElementById("toast");
+        t.innerText = msg;
+        t.style.display = "block";
+        setTimeout(()=> t.style.display="none",3000);
+    }
+
+    // Load user
+    async function loadUser(){
+        try{
+            let res = await fetch("http://localhost:9091/api/auth/users",{
+                headers:{ "Authorization":"Bearer " + token }
+            });
+
+            let data = await res.json();
+            let user = data.users?.find(u => u.id == userId);
+
+            if(!user) return showToast("User not found");
+
+            userName.innerText = user.username;
+            userEmail.innerText = user.email;
+            userRole.innerText = user.role;
+
+            let isActive = user.status === "ACTIVE";
+            userStatus.innerText = isActive ? "ACTIVE" : "INACTIVE";
+            userStatus.className = "badge " + (isActive ? "badge-active" : "badge-inactive");
+
+            userImg.src = user.photo || "https://i.imgur.com/2DhmtJ4.png";
+
+            loadPermissions();
+            applyRoleSecurity();
+
+        }catch{
+            showToast("Failed to load user");
+        }
+    }
+
+    // Permissions
+    async function loadPermissions(){
+        let res = await fetch(`http://localhost:9091/api/auth/permissions/${userId}`,{
+            headers:{ "Authorization":"Bearer " + token }
+        });
+
+        let perm = await res.json();
+
+        permAdd.checked = perm?.addUser || false;
+        permDelete.checked = perm?.deleteUser || false;
+        permUpdate.checked = perm?.updateUser || false;
+        permEdit.checked = perm?.editUser || false;
+        permPassword.checked = perm?.changePassword || false;
+
+        // ✅ IMPORTANT
+        permChat.checked = perm?.chat || false;
+        permLogs.checked = perm?.logs || false;
+
+    }
+
+    // Role control
+    function applyRoleSecurity(){
+
+        let loginUser = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        const isAdmin = loginUser.role === "ADMIN";
+        const isSelf = loginUser.id == userId;
+
+        if(!isAdmin){
+            document.querySelector("option[value='role']")?.remove();
+            deleteBtn.style.display = "none";
+            permissionSection.style.display = "none";
+        }
+
+        if(isAdmin && isSelf){
+            permissionSection.style.display = "none";
+        }
+    }
+
+    // Modal
+    function openEditModal(){
+        editModal.style.display = "flex";
+    }
+
+    function closeModal(){
+        editModal.style.display = "none";
+        editValue.value = "";
+    }
+
+    // Toggle
+    document.getElementById("editType").addEventListener("change", function(){
+        let editValue = document.getElementById("editValue");
+        let roleSelect = document.getElementById("roleSelect");
+
+        if(this.value === "role"){
+            editValue.style.display = "none";
+            roleSelect.style.display = "block";
+        } else {
+            editValue.style.display = "block";
+            roleSelect.style.display = "none";
+        }
+    });
+
+    function savePermissions(){
+
+        fetch(`http://localhost:9091/api/auth/permissions/${userId}`,{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + token
+            },
+            body: JSON.stringify({
+                addUser: permAdd.checked,
+                deleteUser: permDelete.checked,
+                updateUser: permUpdate.checked,
+                chat: permChat.checked,
+                logs: permLogs.checked,
+                editUser: permEdit.checked,
+                changePassword: permPassword.checked
+            })
+        })
+            .then(res => res.json())
+            .then(()=>{
+                showToast("Permissions Saved ✅");
+            })
+            .catch(()=>{
+                showToast("Error ❌");
+            });
+
+    }
+
+    function openPasswordModal(){
+        document.getElementById("passwordModal").style.display = "flex";
+    }
+
+    function closePasswordModal(){
+        document.getElementById("passwordModal").style.display = "none";
+
+        document.getElementById("currentPassword").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+    }
+    function updateUserPassword(){
+
+        let current = document.getElementById("currentPassword").value.trim();
+        let newPass = document.getElementById("newPassword").value.trim();
+        let confirm = document.getElementById("confirmPassword").value.trim();
+
+        if(!current || !newPass || !confirm){
+            return showToast("All fields required ❌");
+        }
+
+        if(newPass !== confirm){
+            return showToast("Password not match ❌");
+        }
+
+        fetch(`http://localhost:9091/api/auth/change-user-password/${userId}`,{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + token
+            },
+            body: JSON.stringify({
+                currentPassword: current,
+                newPassword: newPass
+            })
+        })
+            .then(res => res.json())
+            .then(data=>{
+                if(data.success){
+                    showToast("Password Updated ✅");
+                    closePasswordModal();
+                }else{
+                    showToast(data.message || "Failed ❌");
+                }
+            })
+            .catch(()=>{
+                showToast("Failed ❌");
+            });
+    }
+
+    function togglePass(id, btn){
+        let input = document.getElementById(id);
+
+        if(input.type === "password"){
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+
+    function submitEdit(){
+
+        let type = editType.value;
+        let value = editValue.value;
+
+        let payload = {
+            username: userName.innerText,
+            email: userEmail.innerText,
+            role: roleSelect.value
+        };
+
+        if(type === "username" && value){
+            payload.username = value;
+        }
+
+        if(type === "email" && value){
+            payload.email = value;
+        }
+
+        if(type === "role"){
+            payload.role = roleSelect.value;
+        }
+
+        fetch(`http://localhost:9091/api/auth/update-user/${userId}`,{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + token
+            },
+            body: JSON.stringify(payload)
+        })
+            .then(res => {
+                if(!res.ok){
+                    throw new Error("Update failed");
+                }
+                return res.json();   // ✅ IMPORTANT
+            })
+            .then(data => {
+
+                console.log("UPDATE RESPONSE:", data);
+
+                if(data.success){
+                    showToast("Updated successfully ✅");
+
+                    // ✅ instant UI update
+                    if(type === "username" && value){
+                        userName.innerText = value;
+                    }
+                    if(type === "email" && value){
+                        userEmail.innerText = value;
+                    }
+                    if(type === "role"){
+                        userRole.innerText = roleSelect.value;
+                    }
+
+                    closeModal();
+
+                    // optional reload
+                    loadUser();
+
+                }else{
+                    showToast(data.message || "Update failed ❌");
+                }
+            })
+            .catch(()=>{
+                showToast("Update failed ❌");
+            });
+    }
+
+    async function deleteUser(){
+
+        if(!confirm("Are you sure you want to delete this user?")){
+            return;
+        }
+
+        try {
+            let res = await fetch(`http://localhost:9091/api/auth/delete-user/${userId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            if(res.ok){
+                showToast("User deleted successfully ✅");
+
+                localStorage.removeItem("selectedUserId");
+
+                setTimeout(()=>{
+                    window.location.href="dashboard.html";
+                },1000);
+
+            }else{
+                showToast("Delete failed ❌");
+            }
+
+        } catch(err){
+            showToast("Server error ❌");
+        }
+    }
+
+    function goBack(){
+        window.location.href="dashboard.html";
+    }
+
+    loadUser();
+
+</script>
+
+</body>
+</html>

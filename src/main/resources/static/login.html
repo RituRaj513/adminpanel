@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Segoe UI',sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url("login.jpg");
+            background-size:cover;
+            background-position:center;
+        }
+
+        /* 🔥 GLASS CARD */
+        .login-box{
+            width:380px;
+            padding:35px;
+            border-radius:18px;
+            background:rgba(47,54,64,0.85);
+            backdrop-filter: blur(10px);
+            box-shadow:0 10px 35px rgba(0,0,0,0.5);
+            text-align:center;
+            color:white;
+            transition:0.3s;
+        }
+
+        .login-box:hover{
+            transform: translateY(-3px);
+        }
+
+        h2{
+            margin-bottom:20px;
+            font-size:28px;
+            letter-spacing:1px;
+        }
+
+        /* INPUT */
+        .input-group{
+            margin-bottom:15px;
+            text-align:left;
+            position:relative;
+        }
+
+        .input-group input{
+            width:100%;
+            padding:12px 12px;
+            border:none;
+            border-radius:10px;
+            background:#2d3436;
+            color:white;
+            outline:none;
+            transition:0.3s;
+            font-size:14px;
+        }
+
+        .input-group input:focus{
+            border:1px solid #00c6ff;
+            box-shadow:0 0 8px rgba(0,198,255,0.4);
+        }
+
+        /* BUTTON */
+        button{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:linear-gradient(135deg,#0984e3,#00c6ff);
+            color:white;
+            font-size:16px;
+            cursor:pointer;
+            transition:0.3s;
+            font-weight:500;
+        }
+
+        button:hover{
+            transform:scale(1.02);
+            box-shadow:0 8px 20px rgba(0,198,255,0.3);
+        }
+
+        /* CAPTCHA */
+        .captcha-box{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin:10px 0;
+            background:#2d3436;
+            padding:10px;
+            border-radius:10px;
+            font-weight:bold;
+            letter-spacing:2px;
+        }
+
+        /* ERROR */
+        .error{
+            color:#ff6b6b;
+            font-size:13px;
+            margin-top:10px;
+        }
+
+        /* LINKS */
+        .link{
+            color:#00c6ff;
+            cursor:pointer;
+            font-size:13px;
+            transition:0.3s;
+        }
+
+        .link:hover{
+            text-decoration:underline;
+        }
+
+        /* EYE ICON */
+        #eyeIcon{
+            position:absolute;
+            right:10px;
+            top:50%;
+            transform:translateY(-50%);
+            cursor:pointer;
+            opacity:0.7;
+        }
+
+        #eyeIcon:hover{
+            opacity:1;
+        }
+
+        /* MOBILE */
+        @media(max-width:420px){
+            .login-box{
+                width:90%;
+                padding:25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h2>Welcome Back</h2>
+
+    <div class="input-group">
+        <input type="text" id="username" placeholder="Email or Username">
+    </div>
+
+    <div class="input-group">
+        <input type="password" id="password" placeholder="Password">
+        <span id="eyeIcon" onclick="togglePassword()">👁️</span>
+    </div>
+
+    <div class="captcha-box">
+        <span id="captchaText"></span>
+        <span onclick="generateCaptcha()" style="cursor:pointer;">🔄</span>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="captchaInput" placeholder="Enter Captcha"
+               onkeypress="if(event.key==='Enter'){login()}">
+    </div>
+
+    <button onclick="login()">Login</button>
+
+    <p style="margin-top:12px;">
+        <span class="link" onclick="goRegister()">Register</span> |
+        <span class="link" onclick="goForgot()">Forgot Password</span>
+    </p>
+
+    <div class="error" id="errorMsg"></div>
+
+</div>
+
+<script>
+
+    const BASE_URL = "http://localhost:9091/api/auth";
+    let currentCaptcha = "";
+
+    /* CAPTCHA */
+    function generateCaptcha(){
+        let chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        currentCaptcha="";
+        for(let i=0;i<5;i++){
+            currentCaptcha+=chars.charAt(Math.floor(Math.random()*chars.length));
+        }
+        document.getElementById("captchaText").innerText=currentCaptcha;
+    }
+
+    function login(){
+
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value.trim();
+        let captchaInput = document.getElementById("captchaInput").value.trim();
+
+        let errorMsg = document.getElementById("errorMsg");
+        errorMsg.innerText="";
+
+        if(!username || !password || !captchaInput){
+            errorMsg.innerText="Fill all fields!";
+            return;
+        }
+
+        if(captchaInput !== currentCaptcha){
+            errorMsg.innerText="Invalid Captcha ❌";
+            generateCaptcha();
+            return;
+        }
+
+        fetch(BASE_URL + "/login",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify({ username, password })
+        })
+            .then(res=>res.json())
+            .then(data=>{
+
+                if(data.success){
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("loginUser", JSON.stringify(data.user));
+
+                    let user = data.user;
+
+                    if (user.role === "ADMIN") {
+                        window.location.href = "admin-dashboard.html";
+                    } else if (user.role === "MANAGER") {
+                        window.location.href = "manager-dashboard.html";
+                    } else {
+                        window.location.href = "user-dashboard.html";
+                    }
+
+                }else{
+                    errorMsg.innerText = data.message || "Invalid credentials ❌";
+                }
+
+            })
+            .catch(()=>{
+                errorMsg.innerText="Server error ⚠️";
+            });
+    }
+    function togglePassword(){
+        const password = document.getElementById("password");
+        const eye = document.getElementById("eyeIcon");
+
+        if(password.type==="password"){
+            password.type="text";
+            eye.innerText="🙈";
+        }else{
+            password.type="password";
+            eye.innerText="👁️";
+        }
+    }
+
+    /* NAV */
+    function goRegister(){
+        window.location.href="register.html";
+    }
+
+    function goForgot(){
+        window.location.href="forgot.html";
+    }
+
+    generateCaptcha();
+
+</script>
+
+</body>
+</html>

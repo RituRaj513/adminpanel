@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Forgot Password</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+             background:linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url("forgot.jpg");
+        }
+
+        .box{
+            width:350px;
+            padding:30px;
+            border-radius:15px;
+            background:#2f3640;
+            text-align:center;
+            color:white;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-bottom:10px;
+            border:none;
+            border-radius:8px;
+            background:#444;
+            color:white;
+        }
+
+        button{
+            width:100%;
+            padding:10px;
+            border:none;
+            border-radius:8px;
+            background:#0984e3;
+            color:white;
+            cursor:pointer;
+        }
+
+        .msg{
+            margin-top:10px;
+            font-size:13px;
+        }
+
+        .success{color:#00ffcc;}
+        .error{color:#ff6b6b;}
+
+        .link{
+            display:block;
+            margin-top:10px;
+            color:#00c6ff;
+            cursor:pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Forgot Password</h2>
+
+    <input type="email" id="email" placeholder="Enter your email"
+           onkeypress="if(event.key==='Enter'){sendReset()}">
+
+    <button id="sendBtn" onclick="sendReset()">Send Reset</button>
+
+    <div id="msg" class="msg"></div>
+
+    <span class="link" onclick="goLogin()">← Back to Login</span>
+
+</div>
+
+<script>
+
+    const BASE_URL = "http://localhost:9091/api/auth";
+    function sendReset(){
+
+        let btn = document.getElementById("sendBtn");
+        let msg = document.getElementById("msg");
+
+        btn.disabled = true;
+        btn.innerText = "Sending...";
+
+        fetch(BASE_URL + "/forgot-password", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                email: document.getElementById("email").value
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+
+                if(data.success){
+                    msg.innerText = "Email sent successfully ✔";
+                    msg.className = "success";
+                } else {
+                    msg.innerText = data.message;
+                    msg.className = "error";
+                }
+
+                btn.disabled = false;
+                btn.innerText = "Send";
+            })
+            .catch(() => {
+                msg.innerText = "Server error";
+                msg.className = "error";
+
+                btn.disabled = false;
+                btn.innerText = "Send";
+            });
+    }
+    /* NAV */
+    function goLogin(){
+        window.location.href="login.html";
+    }
+
+</script>
+
+</body>
+</html>

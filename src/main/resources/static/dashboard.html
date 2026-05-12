@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-rc4/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-rc4/dist/js/adminlte.min.js"></script>
+
+    <style>
+        .dark-mode{background:#121212!important;color:#fff!important;}
+        .dark-mode .card{background:#1e1e1e!important;color:#fff;}
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+    <nav class="app-header navbar navbar-expand bg-body">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-lte-toggle="sidebar"><i class="bi bi-list"></i></a>
+            </li>
+
+        </ul>
+
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item dropdown me-3">
+                <a id="notifBell" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-bell"></i>
+                    <span class="badge bg-danger" id="notifCount">0</span>
+                </a>
+
+                <div class="dropdown-menu dropdown-menu-end p-2" style="width:250px">
+                    <div id="notifList">No notifications</div>
+                </div>
+            </li>
+
+            <li class="nav-item me-2">
+                <button class="btn btn-dark btn-sm" onclick="toggleDark()">🌙 Dark Mode</button>
+            </li>
+
+            <li class="nav-item">
+                <button class="btn btn-danger btn-sm" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </li>
+
+        </ul>
+    </nav>
+
+    <aside class="app-sidebar bg-dark shadow" data-bs-theme="dark">
+
+        <div class="sidebar-brand text-center text-white py-3">
+            <b>Admin Panel</b>
+        </div>
+
+        <div class="text-center text-white pb-3">
+
+            <img id="profileImage"
+                 src="https://i.imgur.com/2DhmtJ4.png"
+                 alt="profile"
+                 style="width:70px;height:70px;border-radius:50%;object-fit:cover;">
+
+            <h6 id="profileName" class="mt-2 mb-0"></h6>
+            <small id="profileRole"></small>
+
+        </div>
+
+
+
+        <div class="sidebar-wrapper">
+
+            <ul class="nav sidebar-menu flex-column">
+
+                <li class="nav-item">
+                    <a href="javascript:void(0)" class="nav-link" onclick="showMainDashboard()">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="javascript:void(0)" class="nav-link" onclick="openLogs()">
+                        <i class="bi bi-clock-history"></i> Activity Logs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="javascript:void(0)" class="nav-link" onclick="openUserDashboard()">User Management</a>
+
+                </li>
+                <li class="nav-item">
+                    <a href="javascript:void(0)" class="nav-link" onclick="openChatDashboard()">
+                        <i class="bi bi-chat-dots"></i> Chat
+                    </a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+
+                    <ul class="dropdown-menu">
+
+                        <li>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="openChangePassword()">
+                                🔒 Change Password
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="openChangeUsername()">
+                                👤 Change Username
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="new bootstrap.Modal(document.getElementById('nameModal')).show()">
+                                ✏ Change Name
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="new bootstrap.Modal(document.getElementById('photoModal')).show()">
+                                🖼 Change Photo
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+
+            </ul>
+
+        </div>
+    </aside>
+
+    <main class="app-main">
+
+        <div class="app-content">
+            <div class="container-fluid mt-3">
+
+                <div id="mainDashboard">
+                    <div class="card mb-4">
+
+
+                        <div class="card-body text-center">
+
+                            <img id="dashProfileImg"
+                                 src="https://i.imgur.com/2DhmtJ4.png"
+                                 alt="profile"
+                                 style="width:90px;height:90px;border-radius:50%;object-fit:cover">
+
+                            <h4 id="dashName"></h4>
+                            <p id="dashEmail"></p>
+                            <h6 id="userRole" class="text-muted"></h6>
+
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-lg-3 col-6">
+                            <div class="small-box text-bg-primary">
+                                <div class="inner">
+                                    <h3 id="totalUsers">0</h3>
+                                    <p>Total Users</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-6">
+                            <div class="small-box text-bg-danger">
+                                <div class="inner">
+                                    <h3 id="onlineUsers">0</h3>
+                                    <p>Online Users</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-4">
+
+                    </div>
+
+                </div>
+
+                <div id="userDashboard" style="display:none;">
+                    <!-- USER PROFILE DASHBOARD -->
+                    <div id="userProfileDashboard" style="display:none;">
+                        <!-- PERMISSION BUTTON -->
+                        <button class="btn btn-primary mt-3" onclick="togglePermissionMenu()">
+                            ⚙ Manage Permissions
+                        </button>
+
+                        <!-- ✅ NEW BUTTONS ADD HERE -->
+                        <div class="mt-3">
+
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="deleteUser(selectedProfileUser.id)">
+                                🗑 Delete User
+                            </button>
+
+                            <button class="btn btn-warning btn-sm"
+                                    onclick="editUserFromProfile()">
+                                ✏ Edit User
+                            </button>
+
+                        </div>
+
+
+                        <div class="card mt-4">
+                            <div class="card-header d-flex justify-content-between">
+                                <span><i class="bi bi-person"></i> User Profile</span>
+                                <button class="btn btn-secondary btn-sm" onclick="openUserDashboard()">Back</button>
+                            </div>
+
+                            <div class="card-body text-center">
+
+                                <img id="viewUserImg"
+                                     src="https://i.imgur.com/2DhmtJ4.png"
+                                     style="width:100px;height:100px;border-radius:50%;margin-bottom:10px;">
+
+                                <h4 id="viewUserName"></h4>
+                                <p id="viewUserEmail"></p>
+
+                                <!-- PERMISSION BUTTON -->
+                                <button class="btn btn-primary mt-3" onclick="togglePermissionMenu()">
+                                    ⚙ Manage Permissions
+                                </button>
+
+                                <!-- DROPDOWN MENU -->
+                                <div id="permissionMenu" style="display:none;margin-top:15px;">
+
+                                    <select id="permissionSelect" class="form-select mb-2">
+                                        <option value="ADD_USER">Allow Add User</option>
+                                        <option value="DELETE_USER">Allow Delete User</option>
+                                    </select>
+
+
+                                    <button class="btn btn-success" onclick="applyPermission()">
+                                        Apply Permission
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card mt-4">
+
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                            <span>Users List</span>
+
+                            <div class="d-flex gap-2">
+
+                                <input type="text" id="searchUserInput"
+                                       class="form-control form-control-sm"
+                                       placeholder="Search user"
+                                       onkeyup="searchUser()">
+
+                                <button class="btn btn-primary btn-sm" onclick="searchUser()">
+                                    <i class="bi bi-search"></i>
+                                </button>
+
+                                <button class="btn btn-secondary btn-sm" onclick="showMainDashboard()">
+                                    <i class="bi bi-arrow-left"></i> Back
+                                </button>
+
+                                <button id="addUserBtn" class="btn btn-success btn-sm" onclick="openAddModal()">+ Add User</button>
+
+                                <button class="btn btn-info btn-sm" onclick="exportCSV()">
+                                    <i class="bi bi-download"></i> Export CSV
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="card-body table-responsive">
+
+                            <table class="table table-bordered">
+
+                                <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+
+                                <tbody id="userBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- CHAT DASHBOARD -->
+
+            <div id="chatDashboard" style="display:none;">
+
+                <div class="card mt-4">
+
+                    <div class="card-header d-flex justify-content-between align-items-center">
+
+                        <span><i class="bi bi-chat-dots"></i> Chat System</span>
+
+                        <button class="btn btn-secondary btn-sm" onclick="showMainDashboard()">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </button>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <!-- USER LIST -->
+
+                            <div class="col-md-4">
+
+                                <h6 class="mb-2">Users</h6>
+
+                                <div id="chatUserList"
+                                     class="list-group"
+                                     style="height:350px;overflow-y:auto;border:1px solid #ddd">
+                                </div>
+
+                            </div>
+
+                            <!-- CHAT AREA -->
+
+                            <div class="col-md-8">
+
+                                <div id="chatWith"
+                                     style="font-weight:bold;margin-bottom:10px">
+                                    Select User
+                                </div>
+
+                                <div id="chatMessages"
+                                     style="height:300px;overflow-y:auto;border:1px solid #ccc;padding:10px;background:#f8f9fa;margin-bottom:10px;border-radius:5px">
+
+                                </div>
+
+                                <div class="d-flex gap-2">
+
+                                    <input type="text"
+                                           id="chatInput"
+                                           class="form-control"
+                                           placeholder="Type message and press Enter"
+                                           onkeypress="if(event.key === 'Enter'){ sendMessage(); }">
+
+                                    <button class="btn btn-success" onclick="sendMessage()">
+                                        <i class="bi bi-send"></i> Send
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- ACTIVITY LOGS DASHBOARD -->
+
+            <div id="logsDashboard" style="display:none;">
+
+                <div class="card mt-4">
+
+                    <div class="card-header d-flex justify-content-between align-items-center">
+
+                        <span><i class="bi bi-clock-history"></i> Activity Logs</span>
+
+                        <button class="btn btn-secondary btn-sm" onclick="showMainDashboard()">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </button>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <ul id="logsList" class="list-group">
+
+                            <li class="list-group-item text-muted">No activity yet</li>
+
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<div class="modal fade" id="userModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">User Form</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="hidden" id="editIndex">
+
+                <input type="text" id="firstName" class="form-control mb-2" placeholder="First Name">
+
+                <input type="text" id="lastName" class="form-control mb-2" placeholder="Last Name">
+
+                <input type="text" id="userName" class="form-control mb-2" placeholder="Username">
+
+                <input type="email" id="userEmail" class="form-control mb-2" placeholder="Email">
+
+                <select id="role" class="form-control mb-2">
+                    <option value="USER">User</option>
+                    <option value="MANAGER">Manager</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+
+                <!-- SEND OTP BUTTON -->
+                <button class="btn btn-warning w-100 mt-2" onclick="sendOTP()">
+                    Send OTP
+                </button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OTP MODAL -->
+
+<div class="modal fade" id="otpModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Email OTP Verification</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <p>Enter OTP sent to email</p>
+
+                <input type="text"
+                       id="otpInput"
+                       class="form-control"
+                       placeholder="Enter OTP"
+                       onkeypress="if(event.key==='Enter'){verifyOTP()}">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button class="btn btn-primary"
+                        onclick="verifyOTP()">
+                    Verify OTP
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- PROFILE MODAL -->
+
+<div class="modal fade" id="profileModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Edit Profile</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="text"
+                       id="nameFirstName"
+                       class="form-control mb-2"
+                       placeholder="First Name">
+
+                <input type="text"
+                       id="nameLastName"
+                       class="form-control mb-2"
+                       placeholder="Last Name">
+
+                <input type="file" id="photoUpload" class="form-control">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveProfile()">
+                    Save Profile
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE NAME MODAL -->
+<div class="modal fade" id="nameModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Change Name</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="text" id="profileFirstName" class="form-control mb-2" placeholder="First Name">
+
+                <input type="text" id="profileLastName" class="form-control" placeholder="Last Name">
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveName()">Save Name</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE PHOTO MODAL -->
+<div class="modal fade" id="photoModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Upload Photo</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="file" id="profilePhoto" class="form-control">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="savePhoto()">Upload</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- CHANGE USERNAME MODAL -->
+<div class="modal fade" id="usernameModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Change Username</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="text"
+                       id="newUsername"
+                       class="form-control"
+                       placeholder="Enter new username">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="updateUsername()">
+                    Save
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal fade" id="passwordModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Change Password</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="input-group mb-2">
+                    <input type="password" id="oldPassword" class="form-control" placeholder="Old Password">
+                    <button class="btn btn-outline-secondary" onclick="togglePassword('oldPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+
+                <div class="input-group mb-2">
+                    <input type="password" id="newPassword" class="form-control" placeholder="New Password">
+                    <button class="btn btn-outline-secondary" onclick="togglePassword('newPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm Password">
+                <button class="btn btn-outline-secondary" onclick="togglePassword('confirmPassword', this)">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="updatePassword()">
+                    Save
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    const BASE_URL = window.location.origin + "/api/auth";
+    const CHAT_URL = window.location.origin + "/api";
+    let loginUser = JSON.parse(localStorage.getItem("loginUser") || "{}");
+    const mainDashboard = document.getElementById("mainDashboard");
+    const userDashboard = document.getElementById("userDashboard");
+    const chatDashboard = document.getElementById("chatDashboard");
+    const logsDashboard = document.getElementById("logsDashboard");
+
+    const userBody = document.getElementById("userBody");
+    const totalUsers = document.getElementById("totalUsers");
+    const onlineUsers = document.getElementById("onlineUsers");
+    const logsList = document.getElementById("logsList");
+
+    let selectedUser=null;
+    let users=[];
+    let pendingUser=null;
+
+    async function fetchUsers() {
+
+        console.log("fetchUsers CALLED ✅");
+
+        try {
+            let res = await authFetch("/users");
+
+            if (!res.ok) {
+                console.error("Users API failed ❌", res.status);
+                return;
+            }
+
+            let data = await res.json();
+
+            console.log("USERS API RESPONSE 👉", data);
+
+            // ✅ flexible parsing
+            users = Array.isArray(data) ? data : (data.users || []);
+
+            if (users.length === 0) {
+                userBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        No users found
+                    </td>
+                </tr>
+            `;
+                return;
+            }
+
+            renderUsers();
+            loadChatUsers();
+            loadDashboardStats();
+
+        } catch (err) {
+            console.error("fetchUsers error:", err);
+        }
+    }
+    function togglePermissionMenu(){
+        let menu = document.getElementById("permissionMenu");
+        menu.style.display = menu.style.display === "none" ? "block" : "none";
+    }
+
+    async function loadLoggedInUser(){
+        try{
+            let res = await fetch("http://localhost:9091/api/auth/me",{
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            });
+
+            if(!res.ok){
+                console.error("User API failed ❌");
+                return;
+            }
+
+            let data = await res.json();
+
+            console.log("REAL USER:", data);
+
+            if(data){
+                localStorage.setItem("loginUser", JSON.stringify(data));
+                loginUser = data;
+
+                loadProfile();
+                loadDashboard();
+            }else {
+                console.warn("⚠ User not found in response");
+            }
+
+
+            if(data && data.token){
+                localStorage.setItem("token", data.token);
+            }
+
+        }catch(err){
+            console.error("User load error:", err);
+        }
+    }
+
+    async function loadDashboardStats(){
+
+        try {
+            let res = await fetch("http://localhost:9091/api/auth/dashboard-stats", {
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            });
+
+            if(res.status === 403){
+                console.log("No permission for stats");
+
+                document.getElementById("totalUsers").innerText = 0;
+                document.getElementById("onlineUsers").innerText = 0;
+                return;
+            }
+
+            let data = await res.json();
+
+            if(data.success){
+                document.getElementById("totalUsers").innerText = data.totalUsers || 0;
+                document.getElementById("onlineUsers").innerText = data.activeUsers || 0;
+            }
+
+        } catch(err){
+            console.error("Stats error:", err);
+        }
+    }
+
+    function getLoginUser(){
+        return JSON.parse(localStorage.getItem("loginUser") || "{}");
+    }
+    function goToUserProfile(userId){
+        localStorage.setItem("selectedUserId", userId);
+        window.location.href = "user-profile.html";
+    }
+    function hideAllSections(){
+        mainDashboard.style.display="none";
+        userDashboard.style.display="none";
+        chatDashboard.style.display="none";
+        logsDashboard.style.display="none";
+    }
+    function openLogsFromNotification(){
+
+
+        hideAllSections();
+        logsDashboard.style.display = "block";
+        loadLogs();
+
+    }
+
+    function openLogs(){
+        hideAllSections();
+        logsDashboard.style.display = "block";
+        loadLogs();
+    }
+
+    // OPEN MODALS
+    function openChangeUsername(){
+        new bootstrap.Modal(document.getElementById("usernameModal")).show();
+    }
+
+    function openChangePassword(){
+        new bootstrap.Modal(document.getElementById("passwordModal")).show();
+    }
+
+
+    function renderUsers(){
+
+        let body = "";
+        let onlineCount = 0;
+
+        // ✅ login user ek baar upar le lo
+        let loginUser = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        users.forEach((u, i) => {
+
+            let lastActive = u.lastActive ? new Date(u.lastActive) : null;
+            let now = new Date();
+
+            let isActive = lastActive && (now - lastActive) < (2 * 60 * 1000);
+
+            let statusBadge = isActive
+                ? `<span class="badge bg-success">🟢 Active</span>`
+                : `<span class="badge bg-secondary">Inactive</span>`;
+
+            if (isActive) {
+                onlineCount++;
+            }
+
+            // ✅ permission check
+            let canOpenProfile =
+                loginUser.role === "ADMIN" ||
+                loginUser.role === "MANAGER" ||
+                loginUser.updateUser ||
+                loginUser.deleteUser ||
+                loginUser.addUser;
+
+            body += `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${u.username}</td>
+            <td>${u.email}</td>
+            <td>${u.role}</td>
+            <td>${statusBadge}</td>
+            <td>
+                ${
+                canOpenProfile
+                    ? `<button class="btn btn-primary btn-sm"
+                            onclick="goToUserProfile(${u.id})">
+                            <i class="bi bi-person"></i> Open Profile
+                       </button>`
+                    : `<span class="text-muted">No Access</span>`
+            }
+            </td>
+        </tr>`;
+        });
+
+        userBody.innerHTML = body;
+        totalUsers.innerText = users.length;
+        onlineUsers.innerText = onlineCount;
+    }
+    function applyRoleSecurity(){
+
+        let loginUser = JSON.parse(localStorage.getItem("loginUser") || "{}");
+        const isAdmin = loginUser.role === "ADMIN";
+
+        let editBtn = document.getElementById("editBtn");
+        let deleteBtn = document.getElementById("deleteBtn");
+        let actionSection = document.getElementById("actionSection");
+
+        if(!isAdmin){
+
+            if(editBtn && !loginUser.updateUser){
+                editBtn.style.display = "none";
+            }
+
+            if(deleteBtn && !loginUser.deleteUser){
+                deleteBtn.style.display = "none";
+            }
+
+            if(actionSection && !loginUser.updateUser && !loginUser.deleteUser && !loginUser.addUser){
+                actionSection.style.display = "none";
+            }
+        }
+    }
+
+    function applyPermission(){
+
+        if(!selectedProfileUser){
+            alert("No user selected");
+            return;
+        }
+
+        let permission = document.getElementById("permissionSelect").value;
+
+        let payload = {
+            addUser: selectedProfileUser.addUser || false,
+            deleteUser: selectedProfileUser.deleteUser || false,
+            updateUser: selectedProfileUser.updateUser || false,
+            chat: selectedProfileUser.chat || false,
+            logs: selectedProfileUser.logs || false
+        };
+
+        if(permission === "ADD_USER") payload.addUser = true;
+        if(permission === "DELETE_USER") payload.deleteUser = true;
+
+        fetch(`/api/auth/permissions/${selectedProfileUser.id}`,{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify(payload)
+        })
+            .then(()=> alert("Permission updated ✅"))
+            .catch(err=> console.error(err));
+    }
+
+    function editUserFromProfile(){
+
+        let u = selectedProfileUser;
+
+        document.getElementById("editIndex").value = u.id;
+        document.getElementById("userName").value = u.username;
+        document.getElementById("userEmail").value = u.email;
+        document.getElementById("role").value = u.role;
+
+        new bootstrap.Modal(document.getElementById("userModal")).show();
+    }
+
+    function authFetch(url, options = {}) {
+
+        let token = localStorage.getItem("token");
+
+        options.headers = {
+            ...(options.headers || {}),
+            "Authorization": "Bearer " + token
+        };
+
+        return fetch(BASE_URL + url, options)
+            .then(res => {
+                if (res.status === 401) {
+                    alert("Session expired, login again");
+                    logout();
+                }
+                return res;
+            });
+    }
+    function isAdminOrManager(){
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+        let role = (user.role || "").toUpperCase();
+
+        return role === "ADMIN" || role === "MANAGER";
+    }
+    function isAdmin(){
+        const user = JSON.parse(localStorage.getItem("loginUser"));
+        const role = (user.role || "").trim().toUpperCase();
+
+        return role === "ADMIN";
+    }
+    function openUserDashboard(){
+        hideAllSections();
+        userDashboard.style.display="block";
+
+        if(!isAdmin()){
+            document.getElementById("permissionMenu").style.display = "none";
+        }
+    }
+    function showMainDashboard(){
+        hideAllSections();
+        mainDashboard.style.display="block";
+        userDashboard.style.display="none";
+        chatDashboard.style.display="none";
+        logsDashboard.style.display="none";
+    }
+
+    function openChatDashboard(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        // ✅ ADMIN ALWAYS ALLOWED
+        if(user.role !== "ADMIN" && !user.chat){
+            alert("Chat permission denied ❌");
+            return;
+        }
+
+        hideAllSections();
+        chatDashboard.style.display="block";
+        loadChatUsers();
+    }
+    function openAddModal(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        // ✅ ADMIN ALWAYS ALLOWED
+        if(user.role !== "ADMIN" && !user.addUser){
+            alert("Add user permission denied ❌");
+            return;
+        }
+
+        document.getElementById("editIndex").value = "";
+        document.getElementById("userName").value = "";
+        document.getElementById("userEmail").value = "";
+        document.getElementById("role").value = "USER";
+
+        new bootstrap.Modal(document.getElementById("userModal")).show();
+    }
+
+    function loadChatUsers() {
+
+        let chatList = document.getElementById("chatUserList");
+
+        // Safety check
+        if (!users || users.length === 0) {
+            chatList.innerHTML = "<div class='text-muted p-2'>No users available</div>";
+            return;
+        }
+
+        let html = "";
+
+        users.forEach(user => {
+
+            // Skip logged-in user
+            if (loginUser && user.username === loginUser.username) return;
+
+            html += `
+            <li class="list-group-item list-group-item-action"
+                onclick="selectUser('${user.username}')">
+                ${user.username}
+            </li>
+        `;
+        });
+
+        chatList.innerHTML = html || "<div class='text-muted p-2'>No users found</div>";
+    }
+
+
+    function selectUser(username) {
+
+        if (!username) return;
+
+        selectedUser = username;
+
+        let chatWith = document.getElementById("chatWith");
+
+        if (chatWith) {
+            chatWith.innerText = "Chat with " + username;
+        }
+
+        loadMessages();
+    }
+
+    async function saveUser() {
+
+        let nameEl = document.getElementById("userName");
+        let emailEl = document.getElementById("userEmail");
+        let roleEl = document.getElementById("role");
+        let idEl = document.getElementById("editIndex");
+
+        let name = nameEl?.value?.trim() || "";
+        let email = emailEl?.value?.trim() || "";
+        let role = roleEl?.value || "USER";
+        let id = idEl?.value || "";
+
+        if (!name || !email) {
+            alert("All fields required");
+            return;
+        }
+
+        try {
+
+            if (id) {
+                await authFetch("/update-user/" + id, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        username: name,
+                        email: email,
+                        role: role
+                    })
+                });
+
+                addLog("Updated user: " + name);
+            } else {
+
+                pendingUser = {
+                    username: name,
+                    email: email,
+                    role: role
+                };
+
+                localStorage.setItem("pendingUser", JSON.stringify(pendingUser));
+
+                bootstrap.Modal.getInstance(document.getElementById("userModal")).hide();
+                new bootstrap.Modal(document.getElementById("otpModal")).show();
+            }
+
+        } catch (err) {
+            console.error("Save user error:", err);
+            alert("Something went wrong ❌");
+        }
+    }
+    async function loadUserPermissions() {
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        let res = await fetch(`/api/auth/permissions/${user.id}`, {
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+        let perm = await res.json();
+
+        // SAVE ONLY PERMISSIONS
+        user.addUser = perm.addUser;
+        user.deleteUser = perm.deleteUser;
+        user.updateUser = perm.updateUser;
+        user.chat = perm.chat;
+        user.logs = perm.logs;
+
+        localStorage.setItem("loginUser", JSON.stringify(user));
+    }
+    async function saveName(){
+
+        let firstName = document.getElementById("profileFirstName").value.trim();
+        let lastName = document.getElementById("profileLastName").value.trim();
+
+        if(!firstName || !lastName){
+            alert("Enter name ❌");
+            return;
+        }
+
+        let res = await fetch("http://localhost:9091/api/auth/update-profile",{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                firstName,
+                lastName
+            })
+        });
+
+        let data = await res.json();
+
+        if(data.success){
+            localStorage.setItem("loginUser", JSON.stringify(data.user));
+            loadProfile();
+            loadDashboard();
+
+            alert("Name Updated ✅");
+
+            bootstrap.Modal.getInstance(document.getElementById("nameModal")).hide();
+        }
+    }
+    async function savePhoto(){
+
+        let file = document.getElementById("profilePhoto").files[0];
+
+        if(!file){
+            alert("Select photo ❌");
+            return;
+        }
+
+        let base64Photo = await toBase64(file);
+
+        let res = await fetch("http://localhost:9091/api/auth/update-profile",{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                photo: base64Photo
+            })
+        });
+
+        let data = await res.json();
+
+        if(data.success){
+            localStorage.setItem("loginUser", JSON.stringify(data.user));
+            loadProfile();
+
+            alert("Photo Updated ✅");
+
+            bootstrap.Modal.getInstance(document.getElementById("photoModal")).hide();
+        }
+    }
+
+    async function sendOTP() {
+
+        let firstName = document.getElementById("firstName").value.trim();
+        let lastName = document.getElementById("lastName").value.trim();
+        let username = document.getElementById("userName").value.trim();
+        let email = document.getElementById("userEmail").value.trim();
+        let role = document.getElementById("role").value;
+
+        if (!firstName || !lastName || !username || !email) {
+            alert("All fields required ❌");
+            return;
+        }
+
+        pendingUser = {
+            firstName,
+            lastName,
+            username,
+            email,
+            role
+        };
+
+        let res = await fetch(BASE_URL + "/send-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                email: email,
+                username: username
+            })
+        });
+
+        let data = await res.json();
+
+        console.log("OTP RESPONSE:", data); // 🔥 DEBUG
+
+        if (data.success === true) {
+            localStorage.setItem("pendingUser", JSON.stringify(pendingUser));
+
+            bootstrap.Modal.getInstance(document.getElementById("userModal")).hide();
+            new bootstrap.Modal(document.getElementById("otpModal")).show();
+
+        } else {
+            alert(data.message || "OTP send failed ❌");
+        }
+    }
+
+    async function verifyOTP(){
+
+        let pendingUser = JSON.parse(localStorage.getItem("pendingUser"));
+        let otp = document.getElementById("otpInput").value.trim();
+
+        if(!otp){
+            alert("Enter OTP ❌");
+            return;
+        }
+
+        let res = await authFetch("/verify-admin-otp", {
+            method: "POST",
+            headers: { "Content-Type":"application/json" },
+            body: JSON.stringify({
+                email: pendingUser.email,
+                otp: otp
+            })
+        });
+
+        let data = await res.json();
+
+        if(data.success){
+
+            // FINAL REGISTER
+            await authFetch("/register", {
+                method: "POST",
+                headers: { "Content-Type":"application/json" },
+                body: JSON.stringify({
+                    firstName: pendingUser.firstName,
+                    lastName: pendingUser.lastName,
+                    username: pendingUser.username,
+                    email: pendingUser.email,
+                    role: pendingUser.role,
+                    otp: otp
+                })
+            });
+
+            bootstrap.Modal.getInstance(document.getElementById("otpModal")).hide();
+
+            alert("✅ User Added Successfully!");
+
+            pendingUser = null;
+            localStorage.removeItem("pendingUser");
+
+            fetchUsers();
+            loadDashboardStats();
+
+        } else {
+            alert("Invalid OTP ❌");
+        }
+    }
+
+    async function loadNotifications() {
+
+        const notifList = document.getElementById("notifList");
+        const notifCount = document.getElementById("notifCount");
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+        let username = user.username || localStorage.getItem("username");
+        let token = localStorage.getItem("token");
+
+        // ❌ If user not logged in
+        if (!username || !token) {
+            notifList.innerHTML = `<div class="text-danger text-center">User not logged in</div>`;
+            notifCount.innerText = 0;
+            notifCount.style.display = "none";
+            return;
+        }
+
+        try {
+            let res = await fetch(`http://localhost:9091/api/auth/notifications`, {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            let data = await res.json();
+
+            // ✅ Handle both API formats (array OR object)
+            let notifications = Array.isArray(data)
+                ? data
+                : (data.notifications || []);
+
+            // ❌ No notifications case
+            if (notifications.length === 0) {
+                notifList.innerHTML = `<div class="text-muted text-center">No notifications</div>`;
+                notifCount.innerText = 0;
+                notifCount.style.display = "none";
+                return;
+            }
+
+            // 🔄 Sort latest first
+            notifications.reverse();
+
+            // 🔔 Count unread notifications
+            let unread = notifications.filter(n => n.seen === false).length;
+
+            notifCount.innerText = unread;
+            notifCount.style.display = unread > 0 ? "inline-block" : "none";
+
+            // 🧾 Render notification list
+            let html = "";
+
+            notifications.forEach(n => {
+                html += `
+                <div class="border-bottom py-2 px-2">
+                    ${n.message}
+                    <br>
+                    <small class="text-muted">${n.time || ""}</small>
+                </div>
+            `;
+            });
+
+            notifList.innerHTML = html;
+
+        } catch (err) {
+            console.error("Notification Error:", err);
+        }
+    }
+
+    /* ================= ACTIVITY LOGS ================= */
+
+    function addLog(action){
+
+        fetch("http://localhost:9091/api/add-log", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                user: loginUser.username,
+                action: action
+            })
+        })
+            .then(res => {
+                if(!res.ok){
+                    throw new Error("Log API failed");
+                }
+                return res.text();
+            })
+            .then(data => {
+                console.log("Log saved:", data);
+                alert("Activity saved ✅");
+            })
+            .catch(err => {
+                console.error("Log Error:", err);
+            });
+    }
+
+
+    /* ================= LOAD LOGS ================= */
+    async function loadLogs(){
+
+        let logsList = document.getElementById("logsList");
+
+        try{
+            let res = await fetch("http://localhost:9091/api/activity-logs",{
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            });
+
+            let data = await res.json();
+            let logs = data.logs || [];
+
+            if(logs.length === 0){
+                logsList.innerHTML = `
+                <li class="list-group-item text-muted text-center">
+                    No activity yet
+                </li>
+            `;
+                return;
+            }
+
+            let html = "";
+
+            logs.forEach(l=>{
+                html += `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                <div>
+                    <b>${l.user}</b> - ${l.action}
+                    <br>
+                    <small>${l.time || ""}</small>
+                </div>
+
+                <button class="btn btn-danger btn-sm delete-btn"
+                        data-id="${l.id}">
+                    <i class="bi bi-trash"></i>
+                </button>
+
+            </li>`;
+            });
+
+            // ✅ STEP 1: Render HTML
+            logsList.innerHTML = html;
+
+            document.getElementById("logsList").addEventListener("click", function (e) {
+                let btn = e.target.closest(".delete-btn");
+                if (!btn) return;
+
+                let id = btn.getAttribute("data-id");
+                deleteLog(id);
+            });
+
+        }catch(err){
+            console.error("Logs Error:", err);
+        }
+    }
+
+
+
+    function renderLogs(){
+
+        let html="";
+
+        logs.forEach(l=>{
+            html+=`
+ <li class="list-group-item">
+ <b>${l.user}</b> - ${l.action}
+ <span class="float-end">${l.time}</span>
+ </li>
+ `;
+        });
+
+        document.getElementById("logsList").innerHTML=html;
+
+    }
+
+
+    function editUser(i){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        if(user.role !== "ADMIN" && !user.updateUser){
+            alert("Edit permission denied ❌");
+            return;
+        }
+
+        let u = users[i];
+
+        document.getElementById("editIndex").value = u.id;
+        document.getElementById("userName").value = u.username;
+        document.getElementById("userEmail").value = u.email;
+        document.getElementById("role").value = u.role;
+
+        new bootstrap.Modal(document.getElementById("userModal")).show();
+    }
+
+    function togglePassword(id,btn){
+
+        let input=document.getElementById(id);
+        let icon=btn.querySelector("i");
+
+        if(input.type==="password"){
+            input.type="text";
+            icon.classList.replace("bi-eye","bi-eye-slash");
+        }else{
+            input.type="password";
+            icon.classList.replace("bi-eye-slash","bi-eye");
+        }
+
+    }
+
+    function toggleDark(){
+        document.body.classList.toggle("dark-mode");
+    }
+
+    async function logout(){
+
+        try{
+            await fetch("http://localhost:9091/api/auth/logout",{
+                method:"PUT",
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            });
+        }catch(err){
+            console.error("Logout API error:", err);
+        }
+
+        localStorage.clear();
+        window.location.replace("login.html");
+    }
+
+
+    function loadProfile() {
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        let name = "";
+
+        if(user.firstName){
+            name = user.firstName + " " + (user.lastName || "");
+        } else {
+            name = user.username || "No Name";
+        }
+
+        document.getElementById("profileName").innerText = name;
+        document.getElementById("profileRole").innerText = user.role || "USER";
+
+        let photo = user.photo || "https://i.imgur.com/2DhmtJ4.png";
+
+        document.getElementById("profileImage").src = photo;
+        document.getElementById("dashProfileImg").src = photo;
+    }
+
+    function handleAddUserButton(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+        let role = (user.role || "").toUpperCase();
+
+        let btn = document.getElementById("addUserBtn");
+
+        if(role === "ADMIN" || user.addUser){
+            btn.style.display = "inline-block";
+        } else {
+            btn.style.display = "none";
+        }
+    }
+    function openProfileModal(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser"));
+
+        document.getElementById("profileFirstName").value = user.firstName || "";
+        document.getElementById("profileLastName").value = user.lastName || "";
+
+        new bootstrap.Modal(document.getElementById("profileModal")).show();
+    }
+    async function saveProfile(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        let firstName = document.getElementById("profileFirstName").value.trim();
+        let lastName = document.getElementById("profileLastName").value.trim();
+        let file = document.getElementById("profilePhoto").files[0];
+
+        let base64Photo = "";
+
+        if(!firstName || !lastName){
+            alert("Name required ❌");
+            return;
+        }
+
+        if(file){
+            base64Photo = await toBase64(file);
+        }
+
+        let res = await fetch("http://localhost:9091/api/auth/update-profile", {
+            method: "PUT",
+            headers: {
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                firstName,
+                lastName,
+                photo: base64Photo
+            })
+        });
+
+        let data = await res.json();
+
+        if(data.success){
+
+            localStorage.setItem("loginUser", JSON.stringify(data.user));
+
+            loadProfile();
+            loadDashboard();
+
+            alert("Profile Updated ✅");
+
+            bootstrap.Modal.getInstance(
+                document.getElementById("profileModal")
+            ).hide();
+        }
+    }
+    async function updateUsername(){
+
+        let username = document.getElementById("newUsername").value.trim();
+
+        if(!username){
+            alert("Enter username ❌");
+            return;
+        }
+
+        let res = await fetch("http://localhost:9091/api/auth/change-username",{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({ username })
+        });
+
+        let data = await res.json();
+
+        if(data.success){
+
+            localStorage.setItem("loginUser", JSON.stringify(data.user));
+
+            loadProfile();   // sidebar update
+            loadDashboard();// dashboard update
+
+            alert("Username Updated ✅");
+
+            bootstrap.Modal.getInstance(
+                document.getElementById("usernameModal")
+            ).hide();
+
+        } else {
+            alert(data.message || "Failed ❌");
+        }
+    }
+    async function updatePassword(){
+
+        let oldPass = document.getElementById("oldPassword").value;
+        let newPass = document.getElementById("newPassword").value;
+        let confirmPass = document.getElementById("confirmPassword").value;
+
+        if(!oldPass || !newPass || !confirmPass){
+            alert("Fill all fields ❌");
+            return;
+        }
+
+        if(newPass !== confirmPass){
+            alert("Password not match ❌");
+            return;
+        }
+
+        let res = await fetch("http://localhost:9091/api/auth/change-password",{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                oldPassword: oldPass,
+                newPassword: newPass
+            })
+        });
+
+        let data = await res.json();
+
+        if(data.success){
+            alert("Password Updated ✅");
+
+            bootstrap.Modal.getInstance(
+                document.getElementById("passwordModal")
+            ).hide();
+        }else{
+            alert(data.message || "Wrong password ❌");
+        }
+    }
+
+    function applyUserPermissionsUI(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        // ADMIN = full access
+        if(user.role === "ADMIN") return;
+
+        let perm = user;
+
+        // ADD USER BUTTON
+        let addBtn = document.getElementById("addUserBtn");
+        if(addBtn) addBtn.style.display = perm.addUser ? "inline-block" : "none";
+
+        // CHAT BUTTON
+        let chatBtn = document.querySelector("[onclick='openChatDashboard()']");
+        if(chatBtn) chatBtn.style.display = perm.chat ? "block" : "none";
+
+        // LOGS BUTTON
+        let logBtn = document.querySelector("[onclick='openLogs()']");
+        if(logBtn) logBtn.style.display = perm.logs ? "block" : "none";
+
+        // 🔥 ADD THIS (YOUR FIX)
+        let bell = document.getElementById("notifBell");
+        if(bell){
+            bell.style.display = perm.logs ? "inline-block" : "none";
+        }
+
+        // EDIT BUTTON
+        let editBtn = document.getElementById("editBtn");
+        if(editBtn) editBtn.style.display = perm.updateUser ? "inline-block" : "none";
+
+        // DELETE BUTTON
+        let deleteBtn = document.getElementById("deleteBtn");
+        if(deleteBtn) deleteBtn.style.display = perm.deleteUser ? "inline-block" : "none";
+    }
+
+    function loadDashboard(){
+
+        let user = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        let name = "";
+
+        if(user.firstName){
+            name = user.firstName + " " + (user.lastName || "");
+        } else {
+            name = user.username || "No Name";
+        }
+
+        document.getElementById("dashName").innerText = name;
+        document.getElementById("dashEmail").innerText = user.email || "No Email";
+        document.getElementById("userRole").innerText = user.role || "No Role";
+    }
+    function toBase64(file){
+        return new Promise((resolve, reject)=>{
+            let reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+    function searchUser(){
+        let input=document.getElementById("searchUserInput").value.toLowerCase();
+        let rows=document.querySelectorAll("#userBody tr");
+
+        rows.forEach(row=>{
+            let name=row.children[1].innerText.toLowerCase(); // ✅ FIXED
+
+            row.style.display = name.includes(input) ? "" : "none";
+        });
+    }
+
+    async function sendMessage(){
+
+        let msg = document.getElementById("chatInput").value.trim();
+
+        if(!msg){
+            alert("Enter message");
+            return;
+        }
+
+        if(!selectedUser){
+            alert("Select a user first");
+            return;
+        }
+
+        try{
+            await fetch(`${CHAT_URL}/send-message`,{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json",
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                },
+                body:JSON.stringify({
+                    user: loginUser.username,
+                    toUser: selectedUser,
+                    message: msg
+                })
+            });
+        }catch(err){
+            alert("Message send failed ❌");
+            return;
+        }
+
+        document.getElementById("chatInput").value="";
+        loadMessages();
+        document.getElementById("chatMessages").scrollTop =
+            document.getElementById("chatMessages").scrollHeight;
+    }
+
+    function deleteLog(id) {
+        console.log("Deleting ID:", id);
+
+        fetch(`http://localhost:9091/api/activity-logs/${id}`, {
+            method: "DELETE",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        })
+            .then(() => {
+                // ✅ silently refresh
+                loadLogs();
+            })
+            .catch(err => {
+                console.error("Delete error:", err);
+            });
+    }
+
+    async function loadMessages(){
+
+        try{
+
+            if(!selectedUser) return;
+
+            let res = await fetch(`http://localhost:9091/api/get-messages/${
+                loginUser.username.toLowerCase()
+            }/${selectedUser.toLowerCase()}`,{
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            });
+
+            let data = await res.json();
+            console.log("CHAT DATA:", data);
+
+            let chatBox = document.getElementById("chatMessages");
+
+            let messages = data.messages || [];
+            messages.forEach(m => {
+                if(m.toUser === loginUser.username && !m.seen){
+                    fetch(`${CHAT_URL}/mark-seen/${m.id}`, {
+                        method: "PUT",
+                        headers:{
+                            "Authorization":"Bearer " + localStorage.getItem("token")
+                        }
+                    });
+                }
+            });
+
+            if(messages.length === 0){
+                chatBox.innerHTML = `
+                 <div style="text-align:center;color:#888;margin-top:20px;">
+                     No messages yet 👋
+                 </div>
+             `;
+                return;
+            }
+
+            let html = "";
+
+            messages.forEach(m => {
+
+                // ❌ Hide deleted messages
+                if ((m.deletedForSender && m.user === loginUser.username) ||
+                    (m.deletedForReceiver && m.toUser === loginUser.username)) {
+                    return;
+                }
+
+                let isMe = m.user === loginUser.username;
+
+                // ✔ Tick logic
+                let tick = "";
+                if(isMe){
+                    tick = m.seen ? "✔✔" : "✔";
+                }
+
+                let time = m.time
+                    ? new Date(m.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+                    : "";
+
+                html += `
+ <div style="display:flex; ${isMe ? 'justify-content:flex-end' : 'justify-content:flex-start'}; margin-bottom:10px;">
+
+     <div onclick="showDeleteOptions(${m.id})" style="
+         max-width:70%;
+         padding:8px 12px;
+         border-radius:15px;
+         background:${isMe ? '#dcf8c6' : '#ffffff'};
+         border:1px solid #ddd;
+         font-size:14px;
+         cursor:pointer;
+     ">
+         <div style="font-weight:bold;font-size:11px;color:#555;">
+             ${m.user}
+         </div>
+
+         <div>${m.message}</div>
+
+         <div style="font-size:10px;color:#999;text-align:right;margin-top:4px;">
+             ${time} ${tick}
+         </div>
+     </div>
+
+ </div>
+ `;
+            });
+
+            chatBox.innerHTML = html;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+        }catch(err){
+
+            console.error("❌ Chat Error:", err);
+
+            document.getElementById("chatMessages").innerHTML = `
+             <div style="color:red;text-align:center;">
+                 Error loading chat ❌
+             </div>
+         `;
+        }
+    }
+
+    function showDeleteOptions(messageId){
+
+        let choice = prompt("1: Delete for me\n2: Delete for everyone");
+
+        if(choice === "1"){
+            fetch(`${CHAT_URL}/delete-for-me/${messageId}/${loginUser.username}`,{
+                method:"PUT",
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            }).then(()=>loadMessages());
+        }
+
+        else if(choice == "2"){
+            fetch(`${CHAT_URL}/delete-for-everyone/${messageId}`,{
+                method:"PUT",
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            }).then(()=>loadMessages());
+        }
+    }
+
+    function openOptions(messageId, oldMessage){
+
+        let choice = prompt(
+            "Choose option:\n" +
+            "1: Delete for me\n" +
+            "2: Delete for everyone\n" +
+            "3: Edit message"
+        );
+
+        // ✅ DELETE FOR ME
+        if(choice == "1"){
+            fetch(`${CHAT_URL}/delete-for-me/${messageId}/${loginUser.username}`,{
+                method:"PUT",
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            }).then(()=>loadMessages());
+        }
+
+        // ✅ DELETE FOR EVERYONE
+        else if(choice == "2"){
+            fetch(`${CHAT_URL}/delete-for-everyone/${messageId}`,{
+                method:"PUT",
+                headers:{
+                    "Authorization":"Bearer " + localStorage.getItem("token")
+                }
+            }).then(()=>loadMessages());
+        }
+
+        // ✅ EDIT MESSAGE
+        else if(choice == "3"){
+
+            let newMsg = prompt("Edit your message:", oldMessage);
+
+            if(newMsg && newMsg.trim() !== ""){
+                fetch(`${CHAT_URL}/edit-message/${messageId}`,{
+                    method:"PUT",
+                    headers:{
+                        "Content-Type":"application/json",
+                        "Authorization":"Bearer " + localStorage.getItem("token")
+                    },
+                    body: JSON.stringify({
+                        message: newMsg
+                    })
+                }).then(()=>loadMessages());
+            }
+        }
+    }
+
+    function exportCSV() {
+
+        let token = localStorage.getItem("token");
+        let loginUser = JSON.parse(localStorage.getItem("loginUser") || "{}");
+
+        if(!token || !loginUser){
+            window.location.href="login.html";
+        }
+        let csv = "Username,Email,Role\n";
+
+
+        if (loginUser.role === "ADMIN" || loginUser.role === "MANAGER") {
+            if (users.length === 0) {
+                alert("No users to export");
+                return;
+            }
+            users.forEach(u => {
+                csv += `${u.username},${u.email},${u.role}\n`;
+            });
+            downloadCSV(csv, "all_users.csv");
+        }
+
+        else {
+            csv += `${loginUser.username},${loginUser.email},${loginUser.role}\n`;
+            downloadCSV(csv, loginUser.username + ".csv");
+        }
+    }
+
+    let selectedProfileUser = null;
+
+
+    function openUserProfile(index){
+
+        hideAllSections();
+
+        userDashboard.style.display = "block";
+
+        let u = users[index];
+        selectedProfileUser = u;
+
+        document.getElementById("userProfileDashboard").style.display = "block";
+
+        document.getElementById("viewUserName").innerText = u.username;
+        document.getElementById("viewUserEmail").innerText = u.email;
+
+        document.getElementById("viewUserImg").src =
+            u.photo || "https://i.imgur.com/2DhmtJ4.png";
+    }
+
+    function savePermissions(){
+
+        fetch(`http://localhost:9091/api/auth/permissions/${selectedProfileUser.id}`,{
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + localStorage.getItem("token")
+            },
+            body: JSON.stringify({
+                addUser: document.getElementById("permAdd")?.checked || false,
+                deleteUser: document.getElementById("permDelete")?.checked || false,
+                updateUser: document.getElementById("permUpdate")?.checked || false,
+
+                // ✅ ADD THESE
+                chat: document.getElementById("permChat")?.checked || false,
+                logs: document.getElementById("permLogs")?.checked || false
+            })
+        })
+            .then(()=>alert("Permissions Updated ✅"))
+            .catch(()=>alert("Error ❌"));
+    }
+
+    async function markAllSeen() {
+        try {
+            let token = localStorage.getItem("token");
+
+            if (!token) {
+                console.error("No token found ❌");
+                return;
+            }
+
+            let res = await fetch(
+                `http://localhost:9091/api/auth/notifications/mark-all-seen`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            console.log("markAllSeen status:", res.status);
+
+            if (!res.ok) {
+                let text = await res.text();
+                console.error("Server error:", text);
+                return;
+            }
+
+            // ✅ UI reset
+            document.getElementById("notifCount").innerText = "0";
+            document.getElementById("notifCount").style.display = "none";
+
+            await loadNotifications();
+
+        } catch (err) {
+            console.error("markAllSeen error:", err);
+        }
+    }
+
+    function downloadCSV(csv,filename){
+
+        let blob=new Blob([csv],{type:"text/csv"});
+        let link=document.createElement("a");
+
+        link.href=URL.createObjectURL(blob);
+        link.download=filename;
+        link.click();
+
+    }
+    let lastChatUser = null;
+
+    setInterval(()=>{
+        if(selectedUser && selectedUser === lastChatUser){
+            loadMessages();
+        }
+        lastChatUser = selectedUser;
+    },5000);
+
+    window.onload = async function () {
+
+        // ✅ TOKEN CHECK
+        if(!localStorage.getItem("token")){
+            window.location.href = "login.html";
+            return;
+        }
+
+        await loadLoggedInUser();
+        await loadUserPermissions();
+        applyUserPermissionsUI();
+        // ✅ ADD THESE
+        loadProfile();
+        loadDashboard();
+
+        handleAddUserButton();
+        applyRoleSecurity(); // ✅ ADD
+
+        await fetchUsers();
+        applyUserPermissionsUI();
+
+        // 🔔 notifications
+        await loadNotifications();
+        setInterval(async () => {
+            if(document.visibilityState === "visible"){
+                await loadNotifications();
+            }
+        }, 5000);
+
+        // ✅ user active ping
+        setInterval(() => {
+            let user = JSON.parse(localStorage.getItem("loginUser"));
+
+            if (!user) return;
+
+            fetch("http://localhost:9091/api/auth/ping-user", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + localStorage.getItem("token")
+                },
+                body: JSON.stringify({
+                    username: user.username
+                })
+            });
+        }, 30000);
+
+        // 🔔 bell click
+        const bell = document.getElementById("notifBell");
+
+        if (bell) {
+            bell.addEventListener("click", async () => {
+                await markAllSeen();
+                await loadNotifications();
+            });
+        }
+
+        // ✅ chat auto refresh
+        setInterval(()=>{
+            if(selectedUser){
+                loadMessages();
+            }
+        },5000);
+    };
+</script>
+
+</body>
+</html>
